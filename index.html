@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Raizel Secure - OSINT × Anti-OSINT Full</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0d1117; color:#c9d1d9; margin:0; padding:1rem; }
+    header { text-align:center; margin:1.5rem 0; }
+    .tabs { display:flex; justify-content:space-around; margin:1rem 0; }
+    .tab-btn { padding:0.8rem 1.2rem; background:#161b22; border:1px solid #30363d; border-radius:8px 8px 0 0; cursor:pointer; flex:1; text-align:center; font-weight:bold; }
+    .tab-btn.active { background:#00d4b4; color:#000; }
+    .tab-content { display:none; background:#161b22; border:1px solid #30363d; border-radius:0 12px 12px 12px; padding:1.5rem; }
+    .tab-content.active { display:block; }
+    input, button, select { width:100%; padding:0.8rem; margin:0.5rem 0; border-radius:6px; border:none; font-size:1rem; }
+    button.osint { background:#ff6b6b; color:white; }
+    button.anti { background:#00d4b4; color:white; }
+    #output { margin-top:1rem; padding:1rem; background:rgba(30,30,40,0.8); border-radius:8px; white-space:pre-wrap; max-height:400px; overflow-y:auto; font-family:monospace; font-size:0.95rem; }
+    a { color:#58a6ff; } a:hover { text-decoration:underline; }
+    .warning { background:rgba(255,107,107,0.2); border:1px solid #ff6b6b; padding:1rem; border-radius:8px; margin:1rem 0; text-align:center; }
+    ul.tools { list-style:none; padding:0; }
+    ul.tools li { margin:0.8rem 0; }
+    footer { text-align:center; margin:2rem 0; color:#8b949e; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Raizel Secure</h1>
+    <p>OSINT + Anti-OSINT Full Educacional • @RStaroth78061 • 2026</p>
+  </header>
+
+  <div class="warning">
+    ⚠️ Só use nos SEUS dados! Ético/Legal (LGPD). APIs públicas. Nada de terceiros.
+  </div>
+
+  <div class="tabs">
+    <div class="tab-btn active" onclick="openTab('osint')">OSINT Real</div>
+    <div class="tab-btn" onclick="openTab('anti')">Anti-OSINT Real</div>
+    <div class="tab-btn" onclick="openTab('extra')">Extras BR</div>
+  </div>
+
+  <div id="osint" class="tab-content active">
+    <h2>🕵️ OSINT Real (Coleta Pública)</h2>
+    <input type="text" id="target" placeholder="Seu username / e-mail / nick..." />
+    <input type="text" id="hibp-key" placeholder="HIBP API Key (opcional, grátis em haveibeenpwned.com)" />
+    <button class="osint" onclick="checkAll()">Checar Tudo</button>
+    <div id="output-osint">Resultados aqui...</div>
+  </div>
+
+  <div id="anti" class="tab-content">
+    <h2>🛡️ Anti-OSINT Real (Proteção)</h2>
+    <input type="file" id="foto" accept="image/*" />
+    <button class="anti" onclick="limparFoto()">Limpar Metadados Foto</button>
+    <input type="text" id="alias-base" placeholder="Base para alias/senha (ex: raizel)" />
+    <button class="anti" onclick="gerarSeguranca()">Gerar Alias + Senha Forte</button>
+    <div id="output-anti">Resultados e downloads...</div>
+    <ul class="tools">
+      <li><a href="https://haveibeenpwned.com/" target="_blank">HIBP - Checar vazamentos</a></li>
+      <li><a href="https://whatsmyname.app/" target="_blank">WhatsMyName - Username search</a></li>
+      <li><a href="https://justdeleteme.xyz/" target="_blank">JustDeleteMe - Excluir contas antigas</a></li>
+      <li><a href="https://myaccount.google.com/data-and-privacy" target="_blank">Remover dados Google</a></li>
+    </ul>
+  </div>
+
+  <div id="extra" class="tab-content">
+    <h2>🛠️ Extras BR / Avançado</h2>
+    <p>Dicas LGPD + Ferramentas 2026</p>
+    <ul class="tools">
+      <li><a href="https://www.gov.br/anpd/pt-br" target="_blank">ANPD - Autoridade LGPD Brasil</a></li>
+      <li><a href="https://www.shodan.io/" target="_blank">Shodan - Busca dispositivos IoT</a></li>
+      <li><a href="https://virustotal.com/gui/home/upload" target="_blank">VirusTotal - Checar URL/arquivo</a></li>
+      <li><a href="https://fotoforensics.com/" target="_blank">FotoForensics - Analisar imagens</a></li>
+      <li><a href="https://hudsonrock.com/" target="_blank">Hudson Rock - Credenciais expostas</a></li>
+      <li>PIX Alias: Use nome falso em cadastros (não CPF real)</li>
+      <li>2FA + VPN (Mullvad/Proton) em tudo</li>
+    </ul>
+  </div>
+
+  <footer>
+    Educacional • Expanda com JS • Raizel Secure • Uso pessoal
+  </footer>
+
+  <script>
+    function openTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      document.querySelector(`[onclick="openTab('${tabName}')"]`).classList.add('active');
+    }
+
+    async function checkAll() {
+      const target = document.getElementById('target').value.trim();
+      const key = document.getElementById('hibp-key').value.trim();
+      const out = document.getElementById('output-osint');
+      if (!target) return out.textContent = "Digite alvo!";
+
+      out.textContent = `Analisando ${target}...\n\n`;
+
+      // Username checks
+      const sites = [
+        {name: "Instagram", url: `https://instagram.com/${target}`},
+        {name: "X", url: `https://x.com/${target}`},
+        {name: "TikTok", url: `https://tiktok.com/@${target}`},
+        {name: "GitHub", url: `https://github.com/${target}`},
+        {name: "Reddit", url: `https://reddit.com/user/${target}`},
+        {name: "LinkedIn", url: `https://linkedin.com/in/${target}`},
+        {name: "Facebook", url: `https://facebook.com/${target}`},
+        {name: "Twitch", url: `https://twitch.tv/${target}`},
+      ];
+      for (const s of sites) {
+        try {
+          await fetch(s.url, {method: 'HEAD', mode: 'no-cors'});
+          out.innerHTML += `✅ ${s.name}: Possível hit → ${s.url}\n`;
+        } catch {
+          out.innerHTML += `❌ ${s.name}: Não encontrado\n`;
+        }
+      }
+
+      // HIBP
+      if (target.includes('@')) {
+        out.innerHTML += "\nHIBP check...\n";
+        try {
+          const res = await fetch(`https://haveibeenpwned.com/api/v3/breachedaccount/${encodeURIComponent(target)}`, {
+            headers: { 'hibp-api-key': key || 'demo', 'User-Agent': 'RaizelApp' }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            out.innerHTML += `Vazamentos: ${data.length}\n` + data.map(b => `- ${b.Name}`).join('\n');
+          } else {
+            out.innerHTML += "Sem vazamentos ou erro key.\n";
+          }
+        } catch (e) { out.innerHTML += "HIBP erro: " + e + "\n"; }
+      }
+
+      out.innerHTML += "\nUse WhatsMyName.app para +400 sites!";
+    }
+
+    function limparFoto() {
+      const file = document.getElementById('foto').files[0];
+      const out = document.getElementById('output-anti');
+      if (!file) return out.textContent = "Selecione foto!";
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.width; c.height = img.height;
+          c.getContext('2d').drawImage(img, 0, 0);
+          c.toBlob(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'limpa-no-exif.jpg'; a.click();
+            out.textContent = "Foto limpa baixada! EXIF removido.";
+          }, 'image/jpeg', 0.9);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function gerarSeguranca() {
+      const base = document.getElementById('alias-base').value.trim() || 'raizel';
+      const out = document.getElementById('output-anti');
+      const aliases = [`${base}priv${Math.floor(Math.random()*100)}@proton.me`, `${base}_br@tempmail.com`, `${base}sec2026@gmail.com`];
+      const senha = base.split('').reverse().join('') + '!' + Math.random().toString(36).slice(-8).toUpperCase();
+      out.innerHTML = `Aliases sugeridos:\n${aliases.join('\n')}\n\nSenha forte gerada (use gerenciador):\n${senha}\n\nMude periodicamente!`;
+    }
+  </script>
+</body>
+</html>
